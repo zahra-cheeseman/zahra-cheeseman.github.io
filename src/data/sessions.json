@@ -9,5 +9,27 @@
     "turns": 205,
     "timeOnSnowMin": 291,
     "falls": 2
+  },
+  {
+    "date": "2026-12-01",
+    "resort": "stubai-glacier",
+    "skiIQ": 100,
+    "runs": 12,
+    "verticalM": 7772,
+    "topSpeedKmh": 61,
+    "turns": 649,
+    "timeOnSnowMin": 316,
+    "falls": 5
+  },
+  {
+    "date": "2026-12-06",
+    "resort": "stubai-glacier",
+    "skiIQ": 97,
+    "runs": 6,
+    "verticalM": 3047,
+    "topSpeedKmh": 50.7,
+    "turns": 453,
+    "timeOnSnowMin": 184,
+    "falls": 7
   }
 ]
