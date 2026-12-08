@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Stats from '../../components/Stats.astro';
 import Photos from '../../components/Photos.astro';
 import Subscribe from '../../components/Subscribe.astro';
+import RunMap from '../../components/RunMap.astro';
 import { getDays, url, fmt, fmtDate, resortName, type Day } from '../../lib/data';
 import { photosIn } from '../../lib/photos';
 
@@ -19,6 +20,8 @@ const { day, prev, next } = Astro.props as { day: Day; prev: Day | null; next: D
 const { entry, n, session } = day;
 const { Content } = await render(entry);
 const photos = await photosIn(entry.id);
+const trackFiles = import.meta.glob<{ default: unknown }>('/src/data/tracks/*.json', { eager: true });
+const tracks = trackFiles[`/src/data/tracks/${entry.id}.json`]?.default;
 ---
 <Base title={`Day ${n}: ${entry.data.title}`} description={entry.data.summary} image={photos[0]?.thumb}>
   <article class="wrap narrow">
@@ -47,6 +50,8 @@ const photos = await photosIn(entry.id);
         <a href={url(`/numbers#day-${entry.id}`)} class="mono underline data-link">See all the data →</a>
       </div>
     )}
+
+    {tracks && <RunMap tracks={tracks} />}
 
     <div class="text"><Content /></div>
   </article>

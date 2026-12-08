@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: withastro/action@v6
+        env:
+          PUBLIC_MAPBOX_TOKEN: ${{ vars.PUBLIC_MAPBOX_TOKEN }}
 
   deploy:
     needs: build

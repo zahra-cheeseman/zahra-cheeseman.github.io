@@ -1,0 +1,57 @@
+---
+interface Props { tracks: unknown }
+const { tracks } = Astro.props;
+const token = import.meta.env.PUBLIC_MAPBOX_TOKEN;
+---
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" />
+<figure class="run-map">
+  <div class="map" data-tracks={JSON.stringify(tracks)} data-token={token}></div>
+  <figcaption class="label">Every run from the day, from Carv's GPS.</figcaption>
+</figure>
+
+<script is:inline src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
+<script is:inline>
+  const STYLE = 'mapbox://styles/mapbox/outdoors-v12';
+
+  for (const el of document.querySelectorAll('.run-map .map')) {
+    const tracks = JSON.parse(el.dataset.tracks);
+    const bounds = new mapboxgl.LngLatBounds();
+    for (const f of tracks.features) for (const c of f.geometry.coordinates) bounds.extend(c);
+
+    const map = new mapboxgl.Map({
+      container: el,
+      accessToken: el.dataset.token,
+      style: STYLE,
+      bounds,
+      fitBoundsOptions: { padding: 48 },
+      cooperativeGestures: true,
+      attributionControl: false,
+    });
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }));
+    map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+    map.once('style.load', () => {
+      map.addSource('runs', { type: 'geojson', data: tracks });
+      map.addLayer({
+        id: 'runs-glow',
+        type: 'line',
+        source: 'runs',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#00ffcc', 'line-width': 12, 'line-blur': 5, 'line-opacity': 0.4 },
+      });
+      map.addLayer({
+        id: 'runs',
+        type: 'line',
+        source: 'runs',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#121f38', 'line-width': 3 },
+      });
+    });
+  }
+</script>
+
+<style>
+  .run-map { margin: 48px 0 0; }
+  .map { height: clamp(320px, 60vh, 560px); border: 1px solid var(--ink); background: #f3f3f3; }
+  figcaption { margin-top: 10px; }
+</style>
